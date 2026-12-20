@@ -1,0 +1,40 @@
+# Authelia as OpenID Connect provider: apps log in "with Authelia" instead of keeping own passwords.
+# Read together with configuration.yml (see "command" in ../docker-compose.yaml).
+#
+# Change: the client below (one block per app), using the app's documentation for redirect_uris.
+# The signing key and hmac_secret are files in secrets/, created by ../setup/generate-secrets.sh.
+identity_providers:
+  oidc:
+    jwks:
+      - key: {{ secret "/config/secrets/oidc/private.pem" | mindent 10 "|" | msquote }}
+    cors:
+      allowed_origins_from_client_redirect_uris: true
+      endpoints:
+        - 'userinfo'
+        - 'authorization'
+        - 'token'
+        - 'revocation'
+        - 'introspection'
+    authorization_policies:
+      # "admins_only" is our name; clients refer to it below.
+      admins_only:
+        default_policy: 'deny'
+        rules:
+          - policy: 'two_factor'
+            subject: 'group:admins'
+    clients:
+      - client_id: example-app
+        client_name: Example App
+        # A hash, never the secret itself. Create both with:
+        #   docker run --rm authelia/authelia:4.39.28 authelia crypto hash generate pbkdf2 \
+        #     --variant sha512 --random --random.length 72 --random.charset rfc3986
+        # The app gets the "Random Password", this file gets the "Digest".
+        client_secret: 'CHANGEME_CLIENT_SECRET_DIGEST'
+        authorization_policy: 'admins_only'
+        redirect_uris:
+          - 'https://app.{{ mustEnv "DOMAIN" }}/oauth/callback'
+        scopes:
+          - openid
+          - profile
+          - email
+          - groups

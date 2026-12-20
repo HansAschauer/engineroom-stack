@@ -1,0 +1,58 @@
+# Authelia configuration. Changes here need a restart of the container, and a restart logs
+# everyone out (sessions are kept in memory). Only users_database.yml is reloaded on its own.
+#
+# Change: the access_control rules (they are yours), and the notifier if your mail is elsewhere.
+# The domain comes from DOMAIN in ../.env ({{ mustEnv "DOMAIN" }} below), secrets from the *_FILE
+# variables in ../docker-compose.yaml. So this file stays as released, and new releases merge cleanly.
+server:
+  address: 'tcp://0.0.0.0:9091'
+
+log:
+  level: info
+
+authentication_backend:
+  file:
+    path: /config/users_database.yml
+    watch: true
+    password:
+      algorithm: argon2id
+
+session:
+  cookies:
+    # One entry per parent domain. A second domain gets its own entry and its own portal URL.
+    - name: authelia_session
+      domain: '{{ mustEnv "DOMAIN" }}'
+      authelia_url: 'https://auth.{{ mustEnv "DOMAIN" }}'
+      expiration: '7 days'
+      inactivity: '12 hours'
+
+storage:
+  local:
+    path: /config/db.sqlite3
+
+notifier:
+  # Mails for password resets and new devices. To start without a mail server, replace this
+  # block with:  filesystem: {filename: /config/notification.txt}
+  smtp:
+    address: 'submission://mail.{{ mustEnv "DOMAIN" }}:587'
+    username: 'authelia@{{ mustEnv "DOMAIN" }}'
+    sender: 'authelia@{{ mustEnv "DOMAIN" }}'
+    subject: "[Authelia] {title}"
+
+access_control:
+  # Anything not matched below is refused. Rules are read top to bottom, the first match wins.
+  default_policy: deny
+  rules:
+    - domain: 'auth.{{ mustEnv "DOMAIN" }}'
+      policy: bypass
+    - domain: 'traefik.{{ mustEnv "DOMAIN" }}'
+      policy: one_factor
+      subject:
+        - "group:admins"
+    - domain: 'whoami.{{ mustEnv "DOMAIN" }}'
+      policy: one_factor
+
+regulation:
+  max_retries: 3
+  find_time: 120
+  ban_time: 300

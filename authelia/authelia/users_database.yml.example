@@ -1,0 +1,10 @@
+# Copy to users_database.yml (never commit it). Authelia reloads this file on its own.
+# Password hash:
+#   docker run --rm authelia/authelia:4.39.28 authelia crypto hash generate argon2
+users:
+  admin:
+    displayname: "Admin"
+    password: "CHANGEME_ARGON2_HASH"
+    email: admin@example.com
+    groups:
+      - admins

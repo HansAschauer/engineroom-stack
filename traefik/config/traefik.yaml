@@ -1,0 +1,55 @@
+# Traefik static configuration. Read once at startup: changes here need a Traefik restart,
+# which takes every service down for a few seconds.
+#
+# Change: the two "email" lines. If you do not use deSEC: "provider" under dnsChallenge.
+global:
+  # Drop headers like Remote_User or Remote.User: apps could mistake them for Authelia's Remote-User
+  aliasHeadersStrategy: delete
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+log:
+  level: info
+
+core:
+  # The redirect router in docker-compose.yaml uses v2 rule syntax: HostRegexp(`{host:.+}`).
+  # Deprecated since Traefik 3.4; see CHANGELOG.md before you remove this line.
+  defaultRuleSyntax: v2
+
+api:
+  dashboard: true
+
+providers:
+  docker:
+    exposedByDefault: false   # a container is only published with traefik.enable=true
+    allowEmptyServices: true
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true               # files in dynamic/ apply without a restart
+
+entryPoints:
+  # Names (web, websecure) are ours; routers refer to them by these names.
+  web:
+    address: ':80'
+  websecure:
+    address: ':443'
+  # More entry points (mail, SSH, VPN) come with the stacks that need them.
+
+certificatesResolvers:
+  # "myresolver" is our name; routers use it as tls.certresolver=myresolver
+  myresolver:
+    acme:
+      email: admin@example.com
+      storage: /letsencrypt/acme.json
+      keyType: EC384
+      dnsChallenge:
+        provider: desec
+  # For domains whose DNS you do not control: HTTP-01, own storage file.
+  # Needs the hostname's A/AAAA record to point at this host.
+  httpresolver:
+    acme:
+      email: admin@example.com
+      storage: /letsencrypt/acme-http.json
+      keyType: EC384
+      httpChallenge:
+        entryPoint: web

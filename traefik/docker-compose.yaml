@@ -1,0 +1,64 @@
+# Traefik: the one reverse proxy in front of everything.
+# Start this stack first: it creates the shared network traefik_net that all other stacks join.
+#
+# Change: nothing in this file. Your values go into .env (copy .env.example).
+services:
+  traefik:
+    image: "traefik:v3.7.23"
+    container_name: "traefik"
+    command: ["--configfile=/etc/traefik/traefik.yaml"]
+    ports:
+      - "80:80"
+      - "443:443"
+      # Every non-HTTP port (mail, SSH, VPN) needs a line here AND an entry point in config/traefik.yaml.
+    networks:
+      - net
+    environment:
+      # BasicAuth users for the emergency dashboard route (config/dynamic/traefik_dynamic.toml).
+      - MY_TRAEFIK_USERS=${MY_TRAEFIK_USERS}
+      # DNS-01 challenge at deSEC. Using another DNS provider? Replace these with its variables
+      # (see https://go-acme.github.io/lego/dns/) and change "provider" in config/traefik.yaml.
+      - DESEC_TOKEN=${DESEC_TOKEN}
+      - DESEC_PROPAGATION_TIMEOUT=600
+      - DESEC_POLLING_INTERVAL=60
+    volumes:
+      - "./letsencrypt:/letsencrypt"
+      - "./config/:/etc/traefik/"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+
+      # HTTP -> HTTPS for every hostname, defined once here, never per service
+      - traefik.http.routers.to-https.rule=HostRegexp(`{host:.+}`)
+      - traefik.http.routers.to-https.entrypoints=web
+      - traefik.http.routers.to-https.middlewares=to-https
+      - traefik.http.middlewares.to-https.redirectscheme.scheme=https
+
+      # Dashboard behind single sign-on (needs the authelia stack)
+      - traefik.http.routers.traefik.rule=Host(`traefik.${DOMAIN}`)
+      - traefik.http.routers.traefik.entrypoints=websecure
+      - traefik.http.routers.traefik.service=api@internal
+      - traefik.http.routers.traefik.tls=true
+      - traefik.http.routers.traefik.tls.certresolver=myresolver
+      - traefik.http.routers.traefik.middlewares=authelia@file
+
+      # Spare key: the dashboard under a hostname nobody knows, with BasicAuth.
+      # Works when Authelia is down. Keep TRAEFIK_EMERGENCY_HOST out of anything public.
+      - traefik.http.routers.traefik-emergency.rule=Host(`${TRAEFIK_EMERGENCY_HOST}`)
+      - traefik.http.routers.traefik-emergency.entrypoints=websecure
+      - traefik.http.routers.traefik-emergency.service=api@internal
+      - traefik.http.routers.traefik-emergency.tls=true
+      - traefik.http.routers.traefik-emergency.tls.certresolver=myresolver
+      - traefik.http.routers.traefik-emergency.middlewares=auth@file
+
+networks:
+  net:
+    driver: bridge
+    name: traefik_net
+    ipam:
+      driver: default
+      config:
+        # Fixed, so services that must trust "the proxy" (mail server: PROXY protocol) have a stable range.
+        # Change it only if it collides with a network you already have.
+        - subnet: 172.19.198.0/24

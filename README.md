@@ -1,0 +1,100 @@
+# engineroom-stack
+
+The configuration behind the blog [Engine Room](https://engineroom.ch23.de): one VPS, one Traefik
+reverse proxy, Authelia for single sign-on. Same file layout as the real server, with every own
+name, domain and secret replaced by a placeholder.
+
+The blog posts explain *why* things are set up this way. This repository is *what* to put where, and
+how to follow later releases without starting over.
+
+## Layout
+
+```
+traefik/                    reverse proxy, shared network traefik_net, certificates
+  docker-compose.yaml
+  config/traefik.yaml       static config (entry points, certificate resolvers)
+  config/dynamic/           watched files: authelia@file and auth@file middlewares
+authelia/                   login portal and OpenID Connect provider
+  docker-compose.yaml
+  authelia/configuration.yml
+  authelia/oidc.yml
+  authelia/secrets/         your secret files (created by setup/generate-secrets.sh, not in git)
+whoami/                     test service behind single sign-on
+setup/generate-secrets.sh
+versions.yaml               tested versions, and where to look for newer ones
+CHANGELOG.md                what changed per release, and what you have to do
+```
+
+Each stack is one Compose project: `cd <dir> && docker compose up -d`.
+
+## Before you start
+
+- A Linux host with Docker and Docker Compose (versions in `versions.yaml`).
+- A domain, with DNS records for `auth`, `traefik` and `whoami` under it, pointing at the host.
+- An API token for your DNS provider, for the DNS-01 certificate challenge. The files use
+  [deSEC](https://desec.io). Other providers: see the comments in `traefik/docker-compose.yaml`.
+
+## Setup
+
+```sh
+git clone <this repository> stack && cd stack
+for d in traefik authelia whoami; do cp $d/.env.example $d/.env; done
+./setup/generate-secrets.sh
+```
+
+Then replace the placeholders (next section), and start the stacks in this order:
+
+```sh
+(cd traefik && docker compose up -d)     # creates traefik_net
+(cd authelia && docker compose up -d)
+(cd whoami && docker compose up -d)
+```
+
+Open `https://whoami.<your domain>`: you should land on the login page, and after logging in see
+the request, including the `Remote-User` header Authelia added.
+
+## Placeholders: what to change
+
+Every value you have to change is one of these strings. Search for them (Ctrl-F, or
+`grep -rnE 'CHANGEME|example\.com' .`) until none is left outside `*.example` files and this README.
+
+| Placeholder | Where | Replace with |
+|---|---|---|
+| `example.com` | `DOMAIN=` in the three `.env` files, and the two `email:` lines in `traefik/config/traefik.yaml` | Your domain, your admin mail address |
+| `CHANGEME_DESEC_TOKEN` | `traefik/.env` | DNS provider API token |
+| `CHANGEME_HTPASSWD_LINE` | `traefik/.env` | Output of `htpasswd -nB admin`, every `$` written as `$$` |
+| `CHANGEME_SECRET_HOSTNAME` | `traefik/.env` | A hostname you tell nobody (emergency dashboard) |
+| `CHANGEME_SMTP_PASSWORD` | `authelia/authelia/secrets/smtp_password` | Password of the mail account Authelia sends from |
+| `CHANGEME_ARGON2_HASH` | `authelia/authelia/users_database.yml` | `authelia crypto hash generate argon2` (command in the file) |
+| `CHANGEME_CLIENT_SECRET_DIGEST` | `authelia/authelia/oidc.yml` | Digest of the OIDC client secret (command in the file) |
+
+Names that are *ours*, not Traefik's or Authelia's vocabulary, and that you may keep or rename
+consistently: entry points `web`/`websecure`, certificate resolvers `myresolver`/`httpresolver`,
+middlewares `authelia`/`auth`/`to-https`, routers and services `whoami`, `authelia`, `traefik`,
+the network `traefik_net`, the OIDC policy `admins_only`.
+
+## Following new releases
+
+Releases are git tags (`2026.12`, `2027.01`, ...). The domain and all secrets live in untracked files;
+Authelia's configuration reads the domain with `{{ mustEnv "DOMAIN" }}`. So the tracked files stay as
+released, apart from the few places that are yours by nature.
+
+1. Read `CHANGELOG.md` from your release up to the newest. Do the **Action required** steps in order.
+2. Look at what changed for a service: `git diff 2026.12..2027.01 -- authelia/`
+3. Back up first: at least `authelia/authelia/` (database and secrets) and `traefik/letsencrypt/`.
+4. Merge. Keep your own edits (access rules, OIDC clients, the two email lines) committed on a branch of
+   your own, then `git fetch --tags && git merge 2027.01`. Everything else of yours is in untracked files
+   (`.env`, `secrets/`, `users_database.yml`), so conflicts only happen where we changed a line you changed too.
+   Then `docker compose pull && docker compose up -d` per stack.
+
+Several releases behind? Go through them one at a time, the same way.
+
+## Not included (yet)
+
+Mail, Git hosting, VPN and the other services the blog mentions. They will come stack by stack,
+each with its own changelog entry.
+
+## Warranty
+
+None. This is a private setup, published so others can read it in context. Check everything
+against your own needs before you run it.

@@ -1,0 +1,27 @@
+# What this release of the stack was tested with, and where to look for newer versions.
+# "line" is the release line we follow: updates within it are routine, leaving it is a planned step.
+release: "2026.12"
+tested: 2026-12-20
+
+images:
+  traefik:
+    image: traefik
+    version: v3.7.23
+    line: "3.7"
+    releases: https://github.com/traefik/traefik/releases
+    advisories: https://github.com/traefik/traefik/security/advisories
+  authelia:
+    image: authelia/authelia
+    version: 4.39.28
+    line: "4.39"
+    releases: https://github.com/authelia/authelia/releases
+    advisories: https://github.com/authelia/authelia/security/advisories
+  whoami:
+    image: traefik/whoami
+    version: v1.12.0
+    line: "1"
+    releases: https://github.com/traefik/whoami/releases
+
+host:
+  docker: 29.5.2
+  docker-compose: 5.1.4

@@ -1,0 +1,24 @@
+# Changelog
+
+One entry per release. A release is a git tag (`2026.12`, `2027.01`, ...).
+Entries marked **Action required** need a step from you beyond pulling the new files;
+everything else is picked up by `git pull` (or by applying `git diff <old>..<new>`) and `docker compose up -d`.
+
+To see exactly what changed for one service between two releases:
+
+```sh
+git diff 2026.12..2027.01 -- authelia/
+```
+
+## 2026.12 (first release)
+
+- Traefik 3.7.23, Authelia 4.39.28, whoami 1.12.0.
+- Stacks: `traefik/` (proxy, shared network, certificates), `authelia/` (login portal and OpenID Connect
+  provider), `whoami/` (test service behind single sign-on).
+- Secrets are files in `authelia/authelia/secrets/`, created by `setup/generate-secrets.sh`.
+
+Known and deliberate:
+
+- `traefik/config/traefik.yaml` sets `core.defaultRuleSyntax: v2` for the redirect router's
+  `HostRegexp(`{host:.+}`)`. The option is deprecated since Traefik 3.4 and will go with the next major
+  version. A release before that will move the redirect and mark the change **Action required**.

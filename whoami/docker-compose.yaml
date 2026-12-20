@@ -1,0 +1,25 @@
+# A test service: shows the request it received, including the headers Authelia added.
+# Use it to check the whole chain (DNS, certificate, Traefik, Authelia) before adding real apps.
+#
+# Change: nothing. Copy these labels for your own services and rename "whoami" (router and service
+# names are global across all stacks, so give every service its own).
+services:
+  whoami:
+    image: traefik/whoami:v1.12.0
+    networks: [net]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_net"
+      - "traefik.http.routers.whoami.rule=Host(`whoami.${DOMAIN}`)"
+      - "traefik.http.routers.whoami.entrypoints=websecure"
+      - "traefik.http.routers.whoami.tls=true"
+      - "traefik.http.routers.whoami.tls.certresolver=myresolver"
+      - "traefik.http.routers.whoami.service=whoami"
+      - "traefik.http.services.whoami.loadbalancer.server.port=80"
+      - "traefik.http.routers.whoami.middlewares=authelia@file"
+    restart: unless-stopped
+
+networks:
+  net:
+    name: traefik_net
+    external: true

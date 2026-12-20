@@ -1,0 +1,13 @@
+# Your values and secrets: never in git
+.env
+*.env
+!*.env.example
+authelia/authelia/secrets/*
+!authelia/authelia/secrets/.gitkeep
+authelia/authelia/users_database.yml
+
+# Data the services write
+authelia/authelia/db.sqlite3*
+authelia/authelia/notification.txt
+traefik/letsencrypt/*
+!traefik/letsencrypt/.gitkeep

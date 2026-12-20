@@ -1,0 +1,39 @@
+# Authelia: login portal (ForwardAuth for Traefik) and OpenID Connect provider.
+#
+# Change: nothing in this file. Your values go into .env, the access rules in authelia/configuration.yml,
+# the clients in authelia/oidc.yml, and authelia/users_database.yml. Secrets are files in authelia/secrets/,
+# created by ../setup/generate-secrets.sh. None of them belong in git.
+services:
+  authelia:
+    image: authelia/authelia:4.39.28
+    container_name: authelia
+    volumes:
+      - ./authelia:/config
+    networks:
+      - traefik_net
+    environment:
+      # The configuration files read your domain from here
+      - DOMAIN=${DOMAIN}
+      # Templating: {{ mustEnv "DOMAIN" }} and {{ secret "..." }} in the configuration files
+      - X_AUTHELIA_CONFIG_FILTERS=template
+      # Secrets as files: nothing secret in configuration.yml
+      - AUTHELIA_SESSION_SECRET_FILE=/config/secrets/session_secret
+      - AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/config/secrets/storage_encryption_key
+      - AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE=/config/secrets/reset_password_jwt_secret
+      - AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE=/config/secrets/smtp_password
+      - AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE=/config/secrets/oidc_hmac_secret
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_net"
+      - "traefik.http.routers.authelia.rule=Host(`auth.${DOMAIN}`)"
+      - "traefik.http.routers.authelia.entrypoints=websecure"
+      - "traefik.http.routers.authelia.tls=true"
+      - "traefik.http.routers.authelia.tls.certresolver=myresolver"
+      - "traefik.http.routers.authelia.service=authelia"
+      - "traefik.http.services.authelia.loadbalancer.server.port=9091"
+    restart: unless-stopped
+    command: authelia --config=/config/configuration.yml,/config/oidc.yml
+
+networks:
+  traefik_net:
+    external: true

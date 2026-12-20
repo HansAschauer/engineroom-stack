@@ -1,0 +1,14 @@
+# ForwardAuth middleware "authelia@file": add it to a router to put that service behind single sign-on.
+# Change: nothing, as long as the Authelia container is called "authelia" and is on traefik_net.
+http:
+  middlewares:
+    authelia:
+      forwardAuth:
+        address: "http://authelia:9091/api/authz/forward-auth"
+        trustForwardHeader: true
+        maxResponseBodySize: 8192
+        authResponseHeaders:
+          - Remote-User
+          - Remote-Groups
+          - Remote-Email
+          - Remote-Name

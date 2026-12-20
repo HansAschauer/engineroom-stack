@@ -1,0 +1,8 @@
+# BasicAuth middleware "auth@file", used only by the emergency dashboard route.
+# The user list comes from the environment variable MY_TRAEFIK_USERS (traefik/.env).
+# Note: this file is watched, the environment is not. A new password needs a container recreate.
+[http]
+  [http.middlewares.auth.basicAuth]
+    users = [
+      '{{ env "MY_TRAEFIK_USERS" }}'
+    ]
