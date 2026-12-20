@@ -10,6 +10,14 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.2
+
+- **Action required** if your password for the emergency dashboard is short or guessable: replace it with a long
+  random one. Earlier comments suggested that its hostname stays unknown. It does not: it gets a certificate,
+  and every certificate is listed in public logs. Only the password protects that route.
+- The placeholder `CHANGEME_SECRET_HOSTNAME` is now called `CHANGEME_EMERGENCY_HOSTNAME`. An existing `.env` needs no
+  change. Only comments and placeholders changed, same versions as 2026.12.
+
 ## 2026.12.1
 
 - Authelia: the comment on starting without a mail server was incomplete. Replacing the `smtp` block is not

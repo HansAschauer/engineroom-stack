@@ -62,8 +62,8 @@ Every value you have to change is one of these strings. Search for them (Ctrl-F,
 |---|---|---|
 | `example.com` | `DOMAIN=` in the three `.env` files, and the two `email:` lines in `traefik/config/traefik.yaml` | Your domain, your admin mail address |
 | `CHANGEME_DESEC_TOKEN` | `traefik/.env` | DNS provider API token |
-| `CHANGEME_HTPASSWD_LINE` | `traefik/.env` | Output of `htpasswd -nB admin`, every `$` written as `$$` |
-| `CHANGEME_SECRET_HOSTNAME` | `traefik/.env` | A hostname you tell nobody (emergency dashboard) |
+| `CHANGEME_HTPASSWD_LINE` | `traefik/.env` | Output of `htpasswd -nB admin`, every `$` written as `$$`. Use a long random password |
+| `CHANGEME_EMERGENCY_HOSTNAME` | `traefik/.env` | A hostname for the emergency dashboard. Not a secret: its certificate is in public logs |
 | `CHANGEME_SMTP_PASSWORD` | `authelia/authelia/secrets/smtp_password` | Password of the mail account Authelia sends from |
 | `CHANGEME_ARGON2_HASH` | `authelia/authelia/users_database.yml` | `authelia crypto hash generate argon2` (command in the file) |
 | `CHANGEME_CLIENT_SECRET_DIGEST` | `authelia/authelia/oidc.yml` | Digest of the OIDC client secret (command in the file) |

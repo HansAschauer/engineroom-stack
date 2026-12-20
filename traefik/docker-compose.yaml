@@ -43,8 +43,8 @@ services:
       - traefik.http.routers.traefik.tls.certresolver=myresolver
       - traefik.http.routers.traefik.middlewares=authelia@file
 
-      # Spare key: the dashboard under a hostname nobody knows, with BasicAuth.
-      # Works when Authelia is down. Keep TRAEFIK_EMERGENCY_HOST out of anything public.
+      # Spare key: the dashboard under a second hostname, with BasicAuth. Works when Authelia is down.
+      # The hostname is not a secret (its certificate is in public logs), only the password protects this.
       - traefik.http.routers.traefik-emergency.rule=Host(`${TRAEFIK_EMERGENCY_HOST}`)
       - traefik.http.routers.traefik-emergency.entrypoints=websecure
       - traefik.http.routers.traefik-emergency.service=api@internal
