@@ -53,6 +53,12 @@ access_control:
       policy: one_factor
 
 regulation:
+  # Ban both: the account (against guessing one password from many addresses) and the sending
+  # address (against one address trying many accounts). Trade-off: a stranger can still lock an
+  # account for ban_time by typing wrong passwords on purpose.
+  modes:
+    - 'user'
+    - 'ip'
   max_retries: 3
   find_time: 120
   ban_time: 300
