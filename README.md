@@ -37,7 +37,7 @@ Each stack is one Compose project: `cd <dir> && docker compose up -d`.
 ## Setup
 
 ```sh
-git clone <this repository> stack && cd stack
+git clone https://github.com/HansAschauer/engineroom-stack.git stack && cd stack
 for d in traefik authelia whoami; do cp $d/.env.example $d/.env; done
 ./setup/generate-secrets.sh
 ```
@@ -98,3 +98,7 @@ each with its own changelog entry.
 
 None. This is a private setup, published so others can read it in context. Check everything
 against your own needs before you run it.
+
+## License
+
+[MIT](LICENSE).
