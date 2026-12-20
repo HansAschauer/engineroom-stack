@@ -1,6 +1,6 @@
 # What this release of the stack was tested with, and where to look for newer versions.
 # "line" is the release line we follow: updates within it are routine, leaving it is a planned step.
-release: "2026.12"
+release: "2026.12.1"
 tested: 2026-12-20
 
 images:

@@ -10,6 +10,12 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.1
+
+- Authelia: the comment on starting without a mail server was incomplete. Replacing the `smtp` block is not
+  enough, the `AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE` line in `authelia/docker-compose.yaml` has to go too.
+  Otherwise Authelia sees two notifiers and does not start. Only comments changed, same versions as 2026.12.
+
 ## 2026.12 (first release)
 
 - Traefik 3.7.23, Authelia 4.39.28, whoami 1.12.0.

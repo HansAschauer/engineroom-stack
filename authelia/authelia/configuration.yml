@@ -31,8 +31,10 @@ storage:
     path: /config/db.sqlite3
 
 notifier:
-  # Mails for password resets and new devices. To start without a mail server, replace this
-  # block with:  filesystem: {filename: /config/notification.txt}
+  # Mails for password resets and new devices. Authelia checks the connection at startup and does
+  # not run without it. To start without a mail server, do both:
+  #   1. replace the smtp block below with:  filesystem: {filename: /config/notification.txt}
+  #   2. delete the AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE line in ../docker-compose.yaml
   smtp:
     address: 'submission://mail.{{ mustEnv "DOMAIN" }}:587'
     username: 'authelia@{{ mustEnv "DOMAIN" }}'

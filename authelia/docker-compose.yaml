@@ -20,6 +20,7 @@ services:
       - AUTHELIA_SESSION_SECRET_FILE=/config/secrets/session_secret
       - AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/config/secrets/storage_encryption_key
       - AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE=/config/secrets/reset_password_jwt_secret
+      # Delete the next line if you use the filesystem notifier (see "notifier" in configuration.yml)
       - AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE=/config/secrets/smtp_password
       - AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE=/config/secrets/oidc_hmac_secret
     labels:
