@@ -10,6 +10,13 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.4
+
+- New, optional: `static-websites/`, one nginx container (1.31.11-alpine) per static site, generated from
+  `domains.txt`, optionally behind `auth@file` or `authelia@file`. Nothing to do unless you want to use it:
+  see `static-websites/README.md`.
+- Same versions of everything else as 2026.12.3.
+
 ## 2026.12.3
 
 - New, optional: `cert-extract/`, which copies certificates out of Traefik's `acme.json` as PEM files for services

@@ -21,6 +21,7 @@ authelia/                   login portal and OpenID Connect provider
   authelia/secrets/         your secret files (created by setup/generate-secrets.sh, not in git)
 whoami/                     test service behind single sign-on, and the template for your own services
 cert-extract/               copies certificates out of acme.json for services that need files (optional)
+static-websites/            one nginx per static site, generated from a list of domains (optional)
 setup/generate-secrets.sh
 versions.yaml               tested versions, and where to look for newer ones
 CHANGELOG.md                what changed per release, and what you have to do
@@ -95,6 +96,12 @@ Several releases behind? Go through them one at a time, the same way.
 Services that terminate TLS themselves (a mail server behind a TCP passthrough router, for example)
 need their certificate as files on disk. `cert-extract/` copies them out of Traefik's `acme.json` every
 night. Setup and configuration: [cert-extract/README.md](cert-extract/README.md).
+
+## Optional: static websites
+
+`static-websites/` serves static sites (such as a blog built with Hugo) from directories on the host,
+one small nginx container per site, optionally behind basic authentication or single sign-on.
+See [static-websites/README.md](static-websites/README.md).
 
 ## Not included (yet)
 

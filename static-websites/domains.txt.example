@@ -1,0 +1,4 @@
+# One site per line: domain [auth|authelia]. Copy to domains.txt (not tracked by git).
+# Files are served from /opt/containers/static-website/<domain>/site
+www.example.com
+staging.example.com authelia
