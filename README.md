@@ -19,7 +19,8 @@ authelia/                   login portal and OpenID Connect provider
   authelia/configuration.yml
   authelia/oidc.yml
   authelia/secrets/         your secret files (created by setup/generate-secrets.sh, not in git)
-whoami/                     test service behind single sign-on
+whoami/                     test service behind single sign-on, and the template for your own services
+cert-extract/               copies certificates out of acme.json for services that need files (optional)
 setup/generate-secrets.sh
 versions.yaml               tested versions, and where to look for newer ones
 CHANGELOG.md                what changed per release, and what you have to do
@@ -88,6 +89,12 @@ released, apart from the few places that are yours by nature.
    Then `docker compose pull && docker compose up -d` per stack.
 
 Several releases behind? Go through them one at a time, the same way.
+
+## Optional: certificates as files
+
+Services that terminate TLS themselves (a mail server behind a TCP passthrough router, for example)
+need their certificate as files on disk. `cert-extract/` copies them out of Traefik's `acme.json` every
+night. Setup and configuration: [cert-extract/README.md](cert-extract/README.md).
 
 ## Not included (yet)
 

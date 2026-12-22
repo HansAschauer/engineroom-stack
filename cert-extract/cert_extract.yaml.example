@@ -1,0 +1,9 @@
+# Copy to cert_extract.yaml (not tracked by git) and change the paths and the domain.
+acme_json_path: /path/to/stack/traefik/letsencrypt/acme.json
+resolver: myresolver
+deployments:
+  - domain: mail.example.com            # main domain of the certificate in acme.json
+    fullchain_path: /path/to/mailserver/certs/cert.pem
+    key_path: /path/to/mailserver/certs/key.pem
+    # cert_path: /path/to/leaf.pem      # leaf certificate only, if a service wants it separately
+    # post_hook: docker restart example-mail-front   # only if the service does not notice new files itself

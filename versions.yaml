@@ -1,7 +1,7 @@
 # What this release of the stack was tested with, and where to look for newer versions.
 # "line" is the release line we follow: updates within it are routine, leaving it is a planned step.
-release: "2026.12.2"
-tested: 2026-12-20
+release: "2026.12.3"
+tested: 2026-12-22
 
 images:
   traefik:
@@ -21,6 +21,11 @@ images:
     version: v1.12.0
     line: "1"
     releases: https://github.com/traefik/whoami/releases
+
+tools:
+  cert-extract:
+    version: 0.2.0
+    runs-with: uv (Python >= 3.10, tested with 3.14)
 
 host:
   docker: 29.5.2

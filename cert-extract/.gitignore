@@ -1,0 +1,3 @@
+cert_extract.yaml
+.venv/
+__pycache__/

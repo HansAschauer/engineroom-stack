@@ -10,6 +10,14 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.3
+
+- New, optional: `cert-extract/`, which copies certificates out of Traefik's `acme.json` as PEM files for services
+  that terminate TLS themselves. Version 0.2.0: keys are created with mode 600 from the start, all files are replaced
+  atomically (key first), and `cert_path` gets the leaf certificate only. Nothing to do unless you want to use it:
+  see `cert-extract/README.md`.
+- Same versions of Traefik, Authelia and whoami as 2026.12.
+
 ## 2026.12.2
 
 - **Action required** if your password for the emergency dashboard is short or guessable: replace it with a long
