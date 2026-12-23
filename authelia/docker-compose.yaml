@@ -9,8 +9,12 @@ services:
     container_name: authelia
     volumes:
       - ./authelia:/config
+    depends_on:
+      valkey:
+        condition: service_healthy
     networks:
       - traefik_net
+      - internal
     environment:
       # The configuration files read your domain from here
       - DOMAIN=${DOMAIN}
@@ -18,6 +22,7 @@ services:
       - X_AUTHELIA_CONFIG_FILTERS=template
       # Secrets as files: nothing secret in configuration.yml
       - AUTHELIA_SESSION_SECRET_FILE=/config/secrets/session_secret
+      - AUTHELIA_SESSION_REDIS_PASSWORD_FILE=/config/secrets/session_redis_password
       - AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/config/secrets/storage_encryption_key
       - AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE=/config/secrets/reset_password_jwt_secret
       # Delete the next line if you use the filesystem notifier (see "notifier" in configuration.yml)
@@ -35,6 +40,39 @@ services:
     restart: unless-stopped
     command: authelia --config=/config/configuration.yml,/config/oidc.yml
 
+  # Keeps the sessions, so that a restart of Authelia does not log everyone out.
+  # Valkey is the free fork of Redis and speaks the same protocol. Authelia calls the setting "redis".
+  valkey:
+    image: valkey/valkey:9.2.2-alpine
+    container_name: authelia-valkey
+    # The password goes from the secret file into a config file, so it does not show up in the process list
+    command:
+      - sh
+      - -c
+      - |
+        printf 'requirepass %s\n' "$$(cat /run/session_redis_password)" > /etc/valkey.conf
+        chown valkey /etc/valkey.conf
+        exec docker-entrypoint.sh valkey-server /etc/valkey.conf --save 60 1 --loglevel warning
+    volumes:
+      - ./authelia/secrets/session_redis_password:/run/session_redis_password:ro
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/session_redis_password) valkey-cli ping | grep -q PONG"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+      start_interval: 1s
+    networks:
+      - internal
+    restart: unless-stopped
+
+volumes:
+  valkey_data:
+
 networks:
   traefik_net:
     external: true
+  # Only Authelia and its session store, no way out
+  internal:
+    internal: true

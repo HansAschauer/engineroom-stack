@@ -1,6 +1,6 @@
 # What this release of the stack was tested with, and where to look for newer versions.
 # "line" is the release line we follow: updates within it are routine, leaving it is a planned step.
-release: "2026.12.5"
+release: "2026.12.6"
 tested: 2026-12-23
 
 images:
@@ -16,6 +16,13 @@ images:
     line: "4.39"
     releases: https://github.com/authelia/authelia/releases
     advisories: https://github.com/authelia/authelia/security/advisories
+  valkey:
+    image: valkey/valkey
+    version: 9.2.2-alpine
+    line: "9.2"
+    releases: https://github.com/valkey-io/valkey/releases
+    advisories: https://github.com/valkey-io/valkey/security/advisories
+    used-by: authelia
   whoami:
     image: traefik/whoami
     version: v1.12.0

@@ -1,5 +1,5 @@
-# Authelia configuration. Changes here need a restart of the container, and a restart logs
-# everyone out (sessions are kept in memory). Only users_database.yml is reloaded on its own.
+# Authelia configuration. Changes here need a restart of the container. Everyone stays logged in,
+# but no protected site answers for a few seconds. Only users_database.yml is reloaded on its own.
 #
 # Change: the access_control rules (they are yours), and the notifier if your mail is elsewhere.
 # The domain comes from DOMAIN in ../.env ({{ mustEnv "DOMAIN" }} below), secrets from the *_FILE
@@ -25,6 +25,11 @@ session:
       authelia_url: 'https://auth.{{ mustEnv "DOMAIN" }}'
       expiration: '7 days'
       inactivity: '12 hours'
+  # Sessions live in Valkey (see docker-compose.yaml), not in memory. The password comes from
+  # AUTHELIA_SESSION_REDIS_PASSWORD_FILE.
+  redis:
+    host: authelia-valkey
+    port: 6379
 
 storage:
   local:

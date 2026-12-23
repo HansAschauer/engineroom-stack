@@ -10,6 +10,18 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.6
+
+- Authelia keeps its sessions in Valkey (new container `authelia-valkey`, 9.2.2-alpine) and no longer in memory.
+  Restarting or updating Authelia does not log everyone out any more. Valkey is the free fork of Redis. It sits in a
+  network of its own that only Authelia can reach.
+- **Action required**, before `docker compose up -d`: run `./setup/generate-secrets.sh` again in the root of the repository.
+  It creates the new file `authelia/authelia/secrets/session_redis_password` and leaves the existing ones alone. Without
+  that file, Docker creates an empty directory in its place, and Valkey does not start.
+- This one change still logs everyone out, once.
+- While Valkey is down, protected sites stay closed and nobody can log in. Authelia does not start without it.
+- Same versions of everything else as 2026.12.5.
+
 ## 2026.12.5
 
 - **Action required**: certificates now come over HTTP-01 instead of DNS-01. A server that is reachable from the

@@ -14,7 +14,7 @@ traefik/                    reverse proxy, shared network traefik_net, certifica
   docker-compose.yaml
   config/traefik.yaml       static config (entry points, certificate resolvers)
   config/dynamic/           watched files: authelia@file and auth@file middlewares
-authelia/                   login portal and OpenID Connect provider
+authelia/                   login portal and OpenID Connect provider, with Valkey for the sessions
   docker-compose.yaml
   authelia/configuration.yml
   authelia/oidc.yml

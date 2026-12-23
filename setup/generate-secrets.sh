@@ -8,7 +8,7 @@
 set -eu
 
 S=authelia/authelia/secrets
-AUTHELIA_IMAGE=$(sed -n 's/^ *image: *//p' authelia/docker-compose.yaml)
+AUTHELIA_IMAGE=$(sed -n 's/^ *image: *\(authelia\/.*\)/\1/p' authelia/docker-compose.yaml)
 
 umask 077
 mkdir -p "$S/oidc"
@@ -20,6 +20,7 @@ random() {
 }
 
 random session_secret
+random session_redis_password
 random storage_encryption_key
 random reset_password_jwt_secret
 random oidc_hmac_secret
