@@ -33,7 +33,10 @@ entryPoints:
     address: ':80'
   websecure:
     address: ':443'
-  # More entry points (mail, SSH, VPN) come with the stacks that need them.
+  # More entry points (mail, SSH, VPN) come with the stacks that need them. Each one also needs its port in
+  # docker-compose.yaml.
+  # ssh-forgejo:            # Git over SSH, for the forgejo stack
+  #   address: ':222'
 
 certificatesResolvers:
   # "myresolver" is our name; routers use it as tls.certresolver=myresolver

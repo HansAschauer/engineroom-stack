@@ -1,6 +1,6 @@
 #!/bin/sh
-# Creates the secret files Authelia reads (authelia/authelia/secrets/), and copies the example
-# users file. Existing files are never overwritten, so it is safe to run again.
+# Creates the secret files Authelia and Forgejo read (authelia/authelia/secrets/, forgejo/secrets/), and
+# copies the example users file. Existing files are never overwritten, so it is safe to run again.
 #
 #   ./setup/generate-secrets.sh
 #
@@ -11,19 +11,20 @@ S=authelia/authelia/secrets
 AUTHELIA_IMAGE=$(sed -n 's/^ *image: *\(authelia\/.*\)/\1/p' authelia/docker-compose.yaml)
 
 umask 077
-mkdir -p "$S/oidc"
+mkdir -p "$S/oidc" forgejo/secrets
 
 random() {
-    [ -s "$S/$1" ] && { echo "keep    $S/$1"; return; }
-    openssl rand -hex 64 > "$S/$1"
-    echo "created $S/$1"
+    [ -s "$1" ] && { echo "keep    $1"; return; }
+    openssl rand -hex 64 > "$1"
+    echo "created $1"
 }
 
-random session_secret
-random session_redis_password
-random storage_encryption_key
-random reset_password_jwt_secret
-random oidc_hmac_secret
+random "$S/session_secret"
+random "$S/session_redis_password"
+random "$S/storage_encryption_key"
+random "$S/reset_password_jwt_secret"
+random "$S/oidc_hmac_secret"
+random forgejo/secrets/secret_key
 
 if [ ! -s "$S/smtp_password" ]; then
     echo CHANGEME_SMTP_PASSWORD > "$S/smtp_password"
@@ -45,6 +46,7 @@ fi
 
 echo
 echo "Back up $S/storage_encryption_key: without it, Authelia's database cannot be read."
+echo "The same goes for forgejo/secrets/secret_key and the secrets stored in Forgejo."
 echo "Still to fill in:"
 grep -rlnE 'CHANGEME|example\.com' --exclude='*.example' --exclude='*.md' --exclude-dir=.git --exclude-dir=setup . \
     || echo "  nothing, all placeholders replaced"

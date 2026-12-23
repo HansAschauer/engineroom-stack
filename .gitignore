@@ -11,3 +11,6 @@ authelia/authelia/db.sqlite3*
 authelia/authelia/notification.txt
 traefik/letsencrypt/*
 !traefik/letsencrypt/.gitkeep
+forgejo/data/
+forgejo/secrets/*
+!forgejo/secrets/.gitkeep

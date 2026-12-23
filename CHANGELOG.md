@@ -10,6 +10,14 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.7
+
+- New, optional: `forgejo/`, Git hosting (Forgejo 15.0.15) with a web interface, over HTTPS and SSH. Nothing to do
+  unless you want to use it: see `forgejo/README.md`.
+- `traefik/`: two commented places for Git over SSH on port 222. Only comments, no restart needed.
+- `setup/generate-secrets.sh` also creates `forgejo/secrets/secret_key`. Existing files stay as they are.
+- Same versions of everything else as 2026.12.6.
+
 ## 2026.12.6
 
 - Authelia keeps its sessions in Valkey (new container `authelia-valkey`, 9.2.2-alpine) and no longer in memory.

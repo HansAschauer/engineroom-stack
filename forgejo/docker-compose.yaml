@@ -1,0 +1,70 @@
+# Forgejo: Git hosting with a web interface, at git.<DOMAIN>, and Git over SSH on port 222.
+#
+# Change: nothing in this file. Your domain goes into .env (copy .env.example), the secret key is a file in
+# secrets/, created by ../setup/generate-secrets.sh. SSH needs two lines in the traefik stack: see README.md.
+#
+# Every FORGEJO__section__KEY below is written into Forgejo's own configuration file
+# (data/gitea/conf/app.ini) at each start. Settings that are not listed here can be changed in that file.
+services:
+  forgejo:
+    # The 15.x line has long-term support until July 2027. A new major version is a planned step.
+    image: codeberg.org/forgejo/forgejo:15.0.15
+    container_name: forgejo
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - FORGEJO__server__DOMAIN=git.${DOMAIN}
+      - FORGEJO__server__ROOT_URL=https://git.${DOMAIN}/
+      # What Forgejo shows in its clone addresses. Inside the container, SSH listens on 22.
+      - FORGEJO__server__SSH_DOMAIN=git.${DOMAIN}
+      - FORGEJO__server__SSH_PORT=222
+      - FORGEJO__server__SSH_LISTEN_PORT=22
+      # Large files in Git (LFS), stored in data/git/lfs
+      - FORGEJO__server__LFS_START_SERVER=true
+      # No installation page: whoever opens it first would own the server. Create the first user on the
+      # command line instead (README.md).
+      - FORGEJO__security__INSTALL_LOCK=true
+      # Encrypts stored secrets such as second factors. Normally the installation page creates it.
+      - FORGEJO__security__SECRET_KEY__FILE=/run/forgejo_secret_key
+      # Believe only Traefik's fixed address about who the visitor is. The image's default is "*", everybody.
+      - FORGEJO__security__REVERSE_PROXY_LIMIT=1
+      - FORGEJO__security__REVERSE_PROXY_TRUSTED_PROXIES=172.19.198.200
+      # Accounts are created by the admin
+      - FORGEJO__service__DISABLE_REGISTRATION=true
+      # Extra settings for the SSH server in this image
+      - SSH_INCLUDE_FILE=/etc/ssh/behind_proxy.conf
+    volumes:
+      - ./data:/data
+      - ./sshd_behind_proxy.conf:/etc/ssh/behind_proxy.conf:ro
+      - ./secrets/secret_key:/run/forgejo_secret_key:ro
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_net"
+      # Web interface, and Git over HTTPS. Not behind authelia@file: git cannot fill in a login page.
+      - "traefik.http.routers.forgejo.rule=Host(`git.${DOMAIN}`)"
+      - "traefik.http.routers.forgejo.entrypoints=websecure"
+      - "traefik.http.routers.forgejo.tls=true"
+      - "traefik.http.routers.forgejo.tls.certresolver=myresolver"
+      - "traefik.http.routers.forgejo.service=forgejo"
+      - "traefik.http.services.forgejo.loadbalancer.server.port=3000"
+      # Git over SSH. Plain TCP carries no hostname, so the port (entry point ssh-forgejo) decides.
+      - "traefik.tcp.routers.forgejo-ssh.rule=HostSNI(`*`)"
+      - "traefik.tcp.routers.forgejo-ssh.entrypoints=ssh-forgejo"
+      - "traefik.tcp.routers.forgejo-ssh.service=forgejo-ssh"
+      - "traefik.tcp.services.forgejo-ssh.loadbalancer.server.port=22"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:3000/api/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    restart: unless-stopped
+
+networks:
+  net:
+    name: traefik_net
+    external: true

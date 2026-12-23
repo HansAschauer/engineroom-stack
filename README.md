@@ -22,6 +22,7 @@ authelia/                   login portal and OpenID Connect provider, with Valke
 whoami/                     test service behind single sign-on, and the template for your own services
 cert-extract/               copies certificates out of acme.json for services that need files (optional)
 static-websites/            one nginx per static site, generated from a list of domains (optional)
+forgejo/                    Git hosting, web and SSH (optional)
 setup/generate-secrets.sh
 versions.yaml               tested versions, and where to look for newer ones
 CHANGELOG.md                what changed per release, and what you have to do
@@ -63,7 +64,7 @@ Every value you have to change is one of these strings. Search for them (Ctrl-F,
 
 | Placeholder | Where | Replace with |
 |---|---|---|
-| `example.com` | `DOMAIN=` in the three `.env` files, and the `email:` line in `traefik/config/traefik.yaml` | Your domain, your admin mail address |
+| `example.com` | `DOMAIN=` in the `.env` files, and the `email:` line in `traefik/config/traefik.yaml` | Your domain, your admin mail address |
 | `CHANGEME_HTPASSWD_LINE` | `traefik/.env` | Output of `htpasswd -nB admin`, every `$` written as `$$`. Use a long random password |
 | `CHANGEME_EMERGENCY_HOSTNAME` | `traefik/.env` | A hostname for the emergency dashboard. Not a secret: its certificate is in public logs |
 | `CHANGEME_SMTP_PASSWORD` | `authelia/authelia/secrets/smtp_password` | Password of the mail account Authelia sends from |
@@ -103,9 +104,14 @@ night. Setup and configuration: [cert-extract/README.md](cert-extract/README.md)
 one small nginx container per site, optionally behind basic authentication or single sign-on.
 See [static-websites/README.md](static-websites/README.md).
 
+## Optional: Git hosting
+
+`forgejo/` runs [Forgejo](https://forgejo.org): repositories with a web interface, over HTTPS and SSH.
+See [forgejo/README.md](forgejo/README.md).
+
 ## Not included (yet)
 
-Mail, Git hosting, VPN and the other services the blog mentions. They will come stack by stack,
+Mail, VPN and the other services the blog mentions. They will come stack by stack,
 each with its own changelog entry.
 
 ## Warranty

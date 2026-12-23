@@ -11,6 +11,7 @@ services:
       - "80:80"
       - "443:443"
       # Every non-HTTP port (mail, SSH, VPN) needs a line here AND an entry point in config/traefik.yaml.
+      # - "222:222"     # Git over SSH, for the forgejo stack
     networks:
       net:
         # Fixed, so that services can trust this one address and not the whole network (mail server:
