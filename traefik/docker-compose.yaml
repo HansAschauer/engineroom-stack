@@ -12,15 +12,19 @@ services:
       - "443:443"
       # Every non-HTTP port (mail, SSH, VPN) needs a line here AND an entry point in config/traefik.yaml.
     networks:
-      - net
+      net:
+        # Fixed, so that services can trust this one address and not the whole network (mail server:
+        # PROXY protocol). High up in the subnet: Docker hands out addresses from the bottom.
+        ipv4_address: 172.19.198.200
     environment:
       # BasicAuth users for the emergency dashboard route (config/dynamic/traefik_dynamic.toml).
       - MY_TRAEFIK_USERS=${MY_TRAEFIK_USERS}
-      # DNS-01 challenge at deSEC. Using another DNS provider? Replace these with its variables
-      # (see https://go-acme.github.io/lego/dns/) and change "provider" in config/traefik.yaml.
-      - DESEC_TOKEN=${DESEC_TOKEN}
-      - DESEC_PROPAGATION_TIMEOUT=600
-      - DESEC_POLLING_INTERVAL=60
+      # Only for DNS-01 (the commented "dnsresolver" in config/traefik.yaml), here with deSEC. Another DNS
+      # provider: its own variables (https://go-acme.github.io/lego/dns/) and "provider" in traefik.yaml.
+      # Use a token that can change nothing but the _acme-challenge records.
+      # - DESEC_TOKEN=${DESEC_TOKEN}
+      # - DESEC_PROPAGATION_TIMEOUT=600
+      # - DESEC_POLLING_INTERVAL=60
     volumes:
       - "./letsencrypt:/letsencrypt"
       - "./config/:/etc/traefik/"
@@ -59,6 +63,6 @@ networks:
     ipam:
       driver: default
       config:
-        # Fixed, so services that must trust "the proxy" (mail server: PROXY protocol) have a stable range.
-        # Change it only if it collides with a network you already have.
+        # Fixed, because Traefik's own address (ipv4_address above) has to be in it.
+        # Change it only if it collides with a network you already have, and then change both.
         - subnet: 172.19.198.0/24

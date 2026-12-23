@@ -1,7 +1,7 @@
 # Traefik static configuration. Read once at startup: changes here need a Traefik restart,
 # which takes every service down for a few seconds.
 #
-# Change: the two "email" lines. If you do not use deSEC: "provider" under dnsChallenge.
+# Change: the "email" line.
 global:
   # Drop headers like Remote_User or Remote.User: apps could mistake them for Authelia's Remote-User
   aliasHeadersStrategy: delete
@@ -37,19 +37,22 @@ entryPoints:
 
 certificatesResolvers:
   # "myresolver" is our name; routers use it as tls.certresolver=myresolver
+  # HTTP-01: Let's Encrypt fetches a file from port 80, Traefik answers by itself. The hostname has to
+  # point at this host in public DNS (A, and AAAA if there is one) BEFORE its router exists.
   myresolver:
     acme:
       email: admin@example.com
       storage: /letsencrypt/acme.json
       keyType: EC384
-      dnsChallenge:
-        provider: desec
-  # For domains whose DNS you do not control: HTTP-01, own storage file.
-  # Needs the hostname's A/AAAA record to point at this host.
-  httpresolver:
-    acme:
-      email: admin@example.com
-      storage: /letsencrypt/acme-http.json
-      keyType: EC384
       httpChallenge:
         entryPoint: web
+  # DNS-01, only if you need it: for hosts that are not reachable from the internet, for wildcard
+  # certificates, or for a certificate before DNS points here. Needs an API token of your DNS provider,
+  # see "environment" in docker-compose.yaml. Routers then use tls.certresolver=dnsresolver.
+  # dnsresolver:
+  #   acme:
+  #     email: admin@example.com
+  #     storage: /letsencrypt/acme-dns.json
+  #     keyType: EC384
+  #     dnsChallenge:
+  #       provider: desec

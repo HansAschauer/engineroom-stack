@@ -10,6 +10,25 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.5
+
+- **Action required**: certificates now come over HTTP-01 instead of DNS-01. A server that is reachable from the
+  internet does not need a DNS token. `myresolver` keeps its name, existing certificates stay, and only new
+  certificates and renewals use the new way. Before you merge, choose one:
+  - *Switch:* every hostname with a router has to point at this host in public DNS (A, and AAAA if there is one),
+    and port 80 has to be reachable. Merge, `docker compose up -d`. After the first renewals, remove `DESEC_TOKEN`
+    from `traefik/.env` and delete the token at your DNS provider.
+  - *Stay with DNS-01:* keep your `dnsChallenge` lines under `myresolver` in `traefik/config/traefik.yaml`, and the
+    `DESEC_*` lines in `traefik/docker-compose.yaml`. You have to, for hosts that are not reachable from the internet
+    and for wildcard certificates.
+- **Action required** if you use `tls.certresolver=httpresolver`: that resolver is gone, because `myresolver` now does the
+  same. Change those labels to `myresolver` (Traefik requests a new certificate), or keep the block.
+- Traefik has a fixed address in `traefik_net`: `172.19.198.200`. If a service has to trust the proxy (a mail server that
+  reads the PROXY protocol, for example), let it trust this address and not the whole subnet: otherwise every container in
+  the network can claim to be any visitor. If you changed the subnet, change the address to match.
+- `docker compose up -d` recreates Traefik: everything behind it is unreachable for a few seconds.
+- Same versions of everything as 2026.12.4.
+
 ## 2026.12.4
 
 - New, optional: `static-websites/`, one nginx container (1.31.11-alpine) per static site, generated from

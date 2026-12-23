@@ -33,8 +33,9 @@ Each stack is one Compose project: `cd <dir> && docker compose up -d`.
 
 - A Linux host with Docker and Docker Compose (versions in `versions.yaml`).
 - A domain, with DNS records for `auth`, `traefik` and `whoami` under it, pointing at the host.
-- An API token for your DNS provider, for the DNS-01 certificate challenge. The files use
-  [deSEC](https://desec.io). Other providers: see the comments in `traefik/docker-compose.yaml`.
+- Ports 80 and 443 reachable from the internet. Let's Encrypt checks each hostname over port 80 (HTTP-01).
+  Not reachable, or in need of wildcard certificates? Use DNS-01: see the comments in
+  `traefik/config/traefik.yaml` and `traefik/docker-compose.yaml`.
 
 ## Setup
 
@@ -62,8 +63,7 @@ Every value you have to change is one of these strings. Search for them (Ctrl-F,
 
 | Placeholder | Where | Replace with |
 |---|---|---|
-| `example.com` | `DOMAIN=` in the three `.env` files, and the two `email:` lines in `traefik/config/traefik.yaml` | Your domain, your admin mail address |
-| `CHANGEME_DESEC_TOKEN` | `traefik/.env` | DNS provider API token |
+| `example.com` | `DOMAIN=` in the three `.env` files, and the `email:` line in `traefik/config/traefik.yaml` | Your domain, your admin mail address |
 | `CHANGEME_HTPASSWD_LINE` | `traefik/.env` | Output of `htpasswd -nB admin`, every `$` written as `$$`. Use a long random password |
 | `CHANGEME_EMERGENCY_HOSTNAME` | `traefik/.env` | A hostname for the emergency dashboard. Not a secret: its certificate is in public logs |
 | `CHANGEME_SMTP_PASSWORD` | `authelia/authelia/secrets/smtp_password` | Password of the mail account Authelia sends from |
@@ -71,7 +71,7 @@ Every value you have to change is one of these strings. Search for them (Ctrl-F,
 | `CHANGEME_CLIENT_SECRET_DIGEST` | `authelia/authelia/oidc.yml` | Digest of the OIDC client secret (command in the file) |
 
 Names that are *ours*, not Traefik's or Authelia's vocabulary, and that you may keep or rename
-consistently: entry points `web`/`websecure`, certificate resolvers `myresolver`/`httpresolver`,
+consistently: entry points `web`/`websecure`, certificate resolvers `myresolver`/`dnsresolver`,
 middlewares `authelia`/`auth`/`to-https`, routers and services `whoami`, `authelia`, `traefik`,
 the network `traefik_net`, the OIDC policy `admins_only`.
 
@@ -84,7 +84,7 @@ released, apart from the few places that are yours by nature.
 1. Read `CHANGELOG.md` from your release up to the newest. Do the **Action required** steps in order.
 2. Look at what changed for a service: `git diff 2026.12..2027.01 -- authelia/`
 3. Back up first: at least `authelia/authelia/` (database and secrets) and `traefik/letsencrypt/`.
-4. Merge. Keep your own edits (access rules, OIDC clients, the two email lines) committed on a branch of
+4. Merge. Keep your own edits (access rules, OIDC clients, the email line) committed on a branch of
    your own, then `git fetch --tags && git merge 2027.01`. Everything else of yours is in untracked files
    (`.env`, `secrets/`, `users_database.yml`), so conflicts only happen where we changed a line you changed too.
    Then `docker compose pull && docker compose up -d` per stack.
