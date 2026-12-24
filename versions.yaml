@@ -1,6 +1,6 @@
 # What this release of the stack was tested with, and where to look for newer versions.
 # "line" is the release line we follow: updates within it are routine, leaving it is a planned step.
-release: "2026.12.7"
+release: "2026.12.8"
 tested: 2026-12-24
 
 images:
@@ -47,5 +47,5 @@ tools:
     runs-with: uv (Python >= 3.10, tested with 3.14)
 
 host:
-  docker: 29.5.2
-  docker-compose: 5.1.4
+  docker: 29.10.2
+  docker-compose: 5.8.1

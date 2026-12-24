@@ -48,5 +48,7 @@ echo
 echo "Back up $S/storage_encryption_key: without it, Authelia's database cannot be read."
 echo "The same goes for forgejo/secrets/secret_key and the secrets stored in Forgejo."
 echo "Still to fill in:"
-grep -rlnE 'CHANGEME|example\.com' --exclude='*.example' --exclude='*.md' --exclude-dir=.git --exclude-dir=setup . \
-    || echo "  nothing, all placeholders replaced"
+# find instead of "grep -r --exclude": the small grep of Alpine Linux does not know that option
+left=$(find . \( -name .git -o -path ./setup \) -prune -o -type f ! -name '*.example' ! -name '*.md' \
+    -exec grep -lE 'CHANGEME|example\.com' {} + || true)
+echo "${left:-  nothing, all placeholders replaced}"

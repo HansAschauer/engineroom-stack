@@ -10,6 +10,13 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.8
+
+- Tested with Docker 29.10.2 and Docker Compose 5.8.1. Nothing in the files had to change.
+- `setup/generate-secrets.sh`: on Alpine Linux the last step failed and still said that all placeholders were replaced.
+  Now it lists them there too. If you set up on Alpine, run it once more: existing files stay as they are.
+- Same versions of everything else as 2026.12.7.
+
 ## 2026.12.7
 
 - New, optional: `forgejo/`, Git hosting (Forgejo 15.0.15) with a web interface, over HTTPS and SSH. Nothing to do
