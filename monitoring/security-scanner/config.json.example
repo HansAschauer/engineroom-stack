@@ -1,0 +1,24 @@
+{
+  "language": "en",
+  "own": {"name": "own ntfy", "url": "https://ntfy.example.com", "topic": "alarms", "token": "CHANGEME_TOKEN"},
+  "public": {"name": "ntfy.sh", "url": "https://ntfy.sh", "topic": "CHANGEME_RANDOM_TOPIC"},
+  "servers": [
+    {"name": "vps", "ssh": "root@vps.example.com", "key": "/etc/security-scanner/id_ed25519", "exposure": {}}
+  ],
+  "services": [
+    {"name": "Traefik", "image": "^traefik:", "advisories": "traefik/traefik", "packages": "traefik", "exposure": "public", "eol": "traefik"},
+    {"name": "Authelia", "image": "^authelia/authelia", "advisories": "authelia/authelia", "exposure": "public"},
+    {"name": "Valkey", "image": "valkey/valkey", "variable": "VALKEY_VERSION", "advisories": "valkey-io/valkey", "exposure": "internal", "eol": "valkey"},
+    {"name": "Forgejo", "image": "forgejo/forgejo", "exposure": "public",
+     "releases": {"host": "codeberg", "repository": "forgejo/forgejo", "branch_depth": 1, "alert": true, "notes": "https://codeberg.org/forgejo/forgejo/releases"}},
+    {"name": "nginx", "image": "nginx", "variable": "NGINX_VERSION", "exposure": "public", "eol": "nginx"},
+    {"name": "ntfy", "image": "^binwiederhier/ntfy", "advisories": "binwiederhier/ntfy", "exposure": "public"},
+    {"name": "Docker", "software": "docker", "advisories": "moby/moby", "exposure": "internal"},
+    {"name": "containerd", "software": "containerd", "advisories": "containerd/containerd", "exposure": "internal"},
+    {"name": "runc", "software": "runc", "advisories": "opencontainers/runc", "packages": "runc$", "exposure": "internal"}
+  ],
+  "limits": {"urgent_reminder_days": 3, "silent_source_days": 1, "silent_source_reminder_days": 7, "sign_of_life_days": 7,
+             "reboot_due_days": 2, "many_packages": 30, "end_of_life_days_ahead": 90},
+  "not_checked_on_purpose": "whoami",
+  "accepted": []
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=Compare running versions with published security advisories
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=scanner
+ExecStart=/usr/bin/python3 /usr/local/lib/security-scanner/scanner.py /etc/security-scanner/config.json /var/lib/security-scanner
+StateDirectory=security-scanner
+StateDirectoryMode=0700
+TimeoutStartSec=15min
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

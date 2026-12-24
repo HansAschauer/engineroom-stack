@@ -1,0 +1,32 @@
+# ntfy server configuration. No secrets in here: users and tokens are in data/auth.db.
+# A change needs "docker compose restart". Reference: https://docs.ntfy.sh/config/
+#
+# Change: nothing. The address (base-url) comes from docker-compose.yaml.
+listen-http: ":80"
+
+# Traefik is in front: take the visitor's address from X-Forwarded-For. Otherwise all visitors share one rate limit.
+behind-proxy: true
+
+# Kept this long, so that a phone without a connection gets its messages later
+cache-file: "/var/lib/ntfy/cache.db"
+cache-duration: "48h"
+
+# Nobody may read or write anything, unless "ntfy access" allows it. ntfy's own default is the opposite.
+auth-file: "/var/lib/ntfy/auth.db"
+auth-default-access: "deny-all"
+
+# Web page: login yes, registration no
+enable-login: true
+require-login: true
+enable-signup: false
+
+# Messages over 4 KB arrive as an attachment. Without these lines they would be refused.
+# Attachments open without a login for everybody who has the link. It is random, but do not send secrets.
+attachment-cache-dir: "/var/lib/ntfy/attachments"
+attachment-total-size-limit: "500M"
+attachment-file-size-limit: "5M"
+attachment-expiry-duration: "24h"
+
+# Only for iPhones: they cannot keep a connection open. For every message, ntfy.sh then gets its ID and a hash of the
+# topic, not the content, and wakes the phone. Android does not need this.
+# upstream-base-url: "https://ntfy.sh"

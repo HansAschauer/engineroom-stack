@@ -23,6 +23,8 @@ whoami/                     test service behind single sign-on, and the template
 cert-extract/               copies certificates out of acme.json for services that need files (optional)
 static-websites/            one nginx per static site, generated from a list of domains (optional)
 forgejo/                    Git hosting, web and SSH (optional)
+ntfy/                       push messages to your phone, and a wrapper for cron jobs (optional)
+monitoring/                 alarms from a second machine: server down, certificates, security holes (optional)
 setup/generate-secrets.sh
 versions.yaml               tested versions, and where to look for newer ones
 CHANGELOG.md                what changed per release, and what you have to do
@@ -69,6 +71,7 @@ Every value you have to change is one of these strings. Search for them (Ctrl-F,
 | `CHANGEME_EMERGENCY_HOSTNAME` | `traefik/.env` | A hostname for the emergency dashboard. Not a secret: its certificate is in public logs |
 | `CHANGEME_SMTP_PASSWORD` | `authelia/authelia/secrets/smtp_password` | Password of the mail account Authelia sends from |
 | `CHANGEME_ARGON2_HASH` | `authelia/authelia/users_database.yml` | `authelia crypto hash generate argon2` (command in the file) |
+| `CHANGEME_NTFY_TOKEN` | `ntfy/.env`, only if you use ntfy | Token of the user for scripts, see `ntfy/README.md` |
 | `CHANGEME_CLIENT_SECRET_DIGEST` | `authelia/authelia/oidc.yml` | Digest of the OIDC client secret (command in the file) |
 
 Names that are *ours*, not Traefik's or Authelia's vocabulary, and that you may keep or rename
@@ -108,6 +111,17 @@ See [static-websites/README.md](static-websites/README.md).
 
 `forgejo/` runs [Forgejo](https://forgejo.org): repositories with a web interface, over HTTPS and SSH.
 See [forgejo/README.md](forgejo/README.md).
+
+## Optional: push messages
+
+`ntfy/` runs [ntfy](https://ntfy.sh), which sends push messages to your phone. With `notify.sh` for your scripts, and
+`cron-alert.sh`, which reports cron jobs that fail. See [ntfy/README.md](ntfy/README.md).
+
+## Optional: monitoring from a second machine
+
+`monitoring/` has two scripts that send push messages through ntfy: `vps-watch` reports when the server cannot be
+reached or a certificate runs out, `security-scanner` reports published security holes in the versions you run.
+They belong on **another machine**, not on the server. See [monitoring/README.md](monitoring/README.md).
 
 ## Not included (yet)
 

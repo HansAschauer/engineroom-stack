@@ -1,0 +1,22 @@
+{
+  "language": "en",
+  "own": {
+    "url": "https://ntfy.example.com",
+    "topic": "alarms",
+    "token": "CHANGEME_TOKEN"
+  },
+  "public": {
+    "url": "https://ntfy.sh",
+    "topic": "CHANGEME_RANDOM_TOPIC"
+  },
+  "reachability": { "failures_needed": 3 },
+  "certificates": {
+    "warn_days": 14,
+    "targets": [
+      "mail.example.com:993",
+      "mail.example.com:465",
+      "smtp://mail.example.com:587",
+      "www.example.com:443"
+    ]
+  }
+}

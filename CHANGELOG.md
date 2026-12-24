@@ -10,6 +10,15 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.9
+
+- New and optional: `ntfy/` (ntfy 2.39.0), push messages to your phone. With `notify.sh` for scripts and `cron-alert.sh`
+  for cron jobs that report their failures.
+- New and optional: `monitoring/`, two scripts for a second machine. `vps-watch` reports when the server cannot be
+  reached or a certificate runs out. `security-scanner` compares the versions that run with published security
+  advisories. Messages in English or German. Both use the ntfy server above.
+- Nothing changes for the existing stacks. Same versions as 2026.12.8.
+
 ## 2026.12.8
 
 - Tested with Docker 29.10.2 and Docker Compose 5.8.1. Nothing in the files had to change.

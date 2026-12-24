@@ -1,6 +1,6 @@
 # What this release of the stack was tested with, and where to look for newer versions.
 # "line" is the release line we follow: updates within it are routine, leaving it is a planned step.
-release: "2026.12.8"
+release: "2026.12.9"
 tested: 2026-12-24
 
 images:
@@ -40,11 +40,21 @@ images:
     line: "15"                 # long-term support until 2027-07-15
     releases: https://codeberg.org/forgejo/forgejo/releases
     advisories: https://codeberg.org/forgejo/security-announcements/issues
+  ntfy:
+    image: binwiederhier/ntfy
+    version: v2.39.0
+    line: "2"
+    releases: https://github.com/binwiederhier/ntfy/releases
+    advisories: https://github.com/binwiederhier/ntfy/security/advisories
 
 tools:
   cert-extract:
     version: 0.2.0
     runs-with: uv (Python >= 3.10, tested with 3.14)
+  vps-watch:
+    runs-with: Python >= 3.10 (tested with 3.13), systemd, ntfy 2.39.0
+  security-scanner:
+    runs-with: Python >= 3.11 (tested with 3.13), systemd, ntfy 2.39.0
 
 host:
   docker: 29.10.2

@@ -14,3 +14,7 @@ traefik/letsencrypt/*
 forgejo/data/
 forgejo/secrets/*
 !forgejo/secrets/.gitkeep
+ntfy/data/
+
+# Monitoring: contains tokens
+monitoring/*/config.json
