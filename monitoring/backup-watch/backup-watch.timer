@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the backups every morning
+
+[Timer]
+# Some time after the backup has finished, in the local time of this machine
+OnCalendar=*-*-* 09:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

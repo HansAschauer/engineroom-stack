@@ -54,6 +54,8 @@ token (`ntfy token remove`) without touching the others.
 It needs a command that really ends with an error when something goes wrong. In a shell script, begin with `set -e`, and
 in bash also `set -o pipefail`.
 
+It cannot report a job that never started. For that, see [Heartbeat](../monitoring/README.md#heartbeat-the-alarm-for-silence).
+
 ## What it cannot report
 
 That the server is down: then ntfy is down too. That takes a second machine, see [monitoring/](../monitoring/README.md).

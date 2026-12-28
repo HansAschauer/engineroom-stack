@@ -1,0 +1,24 @@
+[Unit]
+Description=Check that the last backup is there, complete and fresh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/lib/backup-watch/backup_watch.py ${CREDENTIALS_DIRECTORY}/config.json ${STATE_DIRECTORY}
+TimeoutStartSec=30min
+# Runs as a throwaway user. systemd hands it private copies of these files, which stay readable by root only.
+DynamicUser=yes
+LoadCredential=config.json:/etc/backup-watch/config.json
+LoadCredential=id_ed25519:/etc/backup-watch/id_ed25519
+LoadCredential=known_hosts:/etc/backup-watch/known_hosts
+StateDirectory=backup-watch
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=150M

@@ -18,5 +18,6 @@
       "smtp://mail.example.com:587",
       "www.example.com:443"
     ]
-  }
+  },
+  "heartbeat": ""
 }

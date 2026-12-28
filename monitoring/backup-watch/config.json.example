@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  "status_command": [
+    "ssh", "-F", "/dev/null", "-i", "{credentials}/id_ed25519", "-o", "UserKnownHostsFile={credentials}/known_hosts",
+    "-o", "StrictHostKeyChecking=yes", "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20",
+    "root@backup.example.com", "backup-status"
+  ],
+  "max_run_age_hours": { "daily": 26, "weekly": 170, "monthly": 768 },
+  "files": {
+    "Database dump": { "max_age_hours": 12, "min_bytes": 100000 },
+    "Certificates": { "min_bytes": 1000 }
+  },
+  "disk_warn_percent": 85,
+  "own": { "url": "https://ntfy.example.com", "topic": "alarms", "token": "CHANGEME_TOKEN" },
+  "public": { "url": "https://ntfy.sh", "topic": "CHANGEME_RANDOM_TOPIC" },
+  "heartbeat": ""
+}

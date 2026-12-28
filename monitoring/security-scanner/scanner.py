@@ -3,6 +3,7 @@
 
 Fixed rules decide, nothing else: is our version affected, how serious is it, can it be reached from outside,
 is it already being exploited? Every few hours from a systemd timer. Python 3.11 or newer, standard library only.
+At the end it calls the "heartbeat" address, if there is one, unless a message could not be delivered.
 
   scanner.py CONFIG STATE_DIR                          one run
   scanner.py CONFIG STATE_DIR --dry-run                prints messages instead of sending them, saves nothing
@@ -15,6 +16,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 
 from texts import LANGUAGES, t, use
@@ -315,7 +317,7 @@ def exploited_vulnerabilities() -> set[str]:
 
 class Channel:
     def __init__(self, settings: dict, dry_run: bool):
-        self.settings, self.dry_run = settings, dry_run
+        self.settings, self.dry_run, self.failed = settings, dry_run, False
 
     def send(self, title: str, message: str, priority: int, tag: str, link: str = "") -> bool:
         if self.dry_run:
@@ -328,6 +330,7 @@ class Channel:
             fetch(self.settings["url"], body=body, token=self.settings.get("token", ""))
         except (OSError, ValueError) as error:
             log(f"sending through {self.settings['name']} failed: {getattr(error, 'reason', error)}")
+            self.failed = True
             return False
         log(f"sent through {self.settings['name']}: {title}")
         return True
@@ -457,6 +460,24 @@ def report(findings: list[dict], unwatched: list[str], sources: Sources, state: 
         state["seen"] = {k: t for k, t in seen.items() if k in current or (k.startswith("bsi|") and now - t < 30 * DAY)}
 
 
+def heartbeat(url: str) -> None:
+    """Tells an outside service that this script ran to its end. The address is a secret, so it is never logged."""
+    if not url:
+        return
+    for attempt in range(3):
+        if attempt:
+            time.sleep(5)
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "security-scanner"})
+            with urllib.request.urlopen(request, timeout=10) as response:
+                answer = response.read(200).decode(errors="replace").strip()
+        except (OSError, ValueError) as error:
+            log(f"heartbeat failed: {type(error).__name__} {getattr(error, 'code', '')}")
+            continue
+        log("heartbeat sent" if answer == "OK" else f"heartbeat: unexpected answer {answer!r}, is the address right?")
+        return
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("config", type=pathlib.Path)
@@ -494,11 +515,14 @@ def main() -> int:
         log(f"{'URGENT ' if finding['urgent'] else ''}{finding['group']}: {finding['text']} {finding['where']} {finding['link']}")
 
     public = Channel(config["public"], options.dry_run) if "public" in config else None
-    report(findings, unwatched, sources, state, Channel(config["own"], options.dry_run), public, now, config["limits"])
+    own = Channel(config["own"], options.dry_run)
+    report(findings, unwatched, sources, state, own, public, now, config["limits"])
     if not options.dry_run:
         temporary = state_file.with_suffix(".new")
         temporary.write_text(json.dumps(state, indent=1, ensure_ascii=False))
         temporary.replace(state_file)
+        if not own.failed:  # an undelivered message must not look like "all is well" from outside
+            heartbeat(config.get("heartbeat", ""))
     return 0
 
 

@@ -5,6 +5,8 @@
 
 import http.server
 import json
+import pathlib
+import tempfile
 import threading
 import unittest
 from unittest import mock
@@ -163,6 +165,26 @@ class Watch(unittest.TestCase):
     def test_same_texts_in_every_language(self):
         for name, texts in vps_watch.TEXTS.items():
             self.assertEqual(texts.keys(), vps_watch.TEXTS["en"].keys(), name)
+
+    def full_run(self, directory):
+        config = {"own": self.fake_own.settings, "public": self.fake_public.settings, "reachability": {"failures_needed": 3},
+                  "certificates": {"warn_days": 14, "targets": ["a:443"]}, "heartbeat": "https://hc.example.com/secret"}
+        path = pathlib.Path(directory) / "config.json"
+        path.write_text(json.dumps(config))
+        with mock.patch.object(vps_watch, "heartbeat") as beat, mock.patch.object(vps_watch, "certificate_days_left", lambda t: 60), \
+                mock.patch.object(vps_watch.sys, "argv", ["x", str(path), directory]):
+            vps_watch.main()
+        return beat.call_count
+
+    def test_heartbeat_only_if_all_is_well_or_the_alarm_went_out(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(self.full_run(directory), 1)
+            self.fake_own.up = self.fake_public.accepts = False
+            self.assertEqual([self.full_run(directory) for _ in range(4)], [0, 0, 0, 0])
+            self.fake_public.accepts = True
+            self.assertEqual(self.full_run(directory), 1)
+            self.fake_own.up = True
+            self.assertEqual(self.full_run(directory), 1)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ cert-extract/               copies certificates out of acme.json for services th
 static-websites/            one nginx per static site, generated from a list of domains (optional)
 forgejo/                    Git hosting, web and SSH (optional)
 ntfy/                       push messages to your phone, and a wrapper for cron jobs (optional)
-monitoring/                 alarms from a second machine: server down, certificates, security holes (optional)
+monitoring/                 alarms from a second machine: server down, certificates, security holes, backups (optional)
 setup/generate-secrets.sh
 versions.yaml               tested versions, and where to look for newer ones
 CHANGELOG.md                what changed per release, and what you have to do
@@ -119,9 +119,10 @@ See [forgejo/README.md](forgejo/README.md).
 
 ## Optional: monitoring from a second machine
 
-`monitoring/` has two scripts that send push messages through ntfy: `vps-watch` reports when the server cannot be
-reached or a certificate runs out, `security-scanner` reports published security holes in the versions you run.
-They belong on **another machine**, not on the server. See [monitoring/README.md](monitoring/README.md).
+`monitoring/` has three scripts that send push messages through ntfy: `vps-watch` reports when the server cannot be
+reached or a certificate runs out, `security-scanner` reports published security holes in the versions you run, and
+`backup-watch` reports a backup that is missing, old or suspiciously small. They belong on **another machine**, not on the
+server. A heartbeat raises the alarm when a script or any other job no longer runs. See [monitoring/README.md](monitoring/README.md).
 
 ## Not included (yet)
 

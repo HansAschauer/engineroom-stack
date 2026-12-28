@@ -10,6 +10,17 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.10
+
+- New and optional: `monitoring/backup-watch/`. Checks once a day, from another machine, whether the last backup is there, complete
+  and fresh. For rsnapshot and for plain directories with dumps, and with a described format for everything else.
+- New and optional: a heartbeat for `vps-watch`, `security-scanner` and `backup-watch`. They call an address after each run, and a
+  service such as healthchecks.io raises the alarm when the calls stop. Without `"heartbeat"` in the `config.json`, nothing changes.
+- New and optional: `monitoring/heartbeat.sh` does the same for any cron job.
+- If you use the two existing scripts and want the heartbeat: copy `vps_watch.py` and `scanner.py` over the old ones, and add
+  `"heartbeat"` to the configuration. Section "Heartbeat" in `monitoring/README.md`.
+- Same versions of everything else as 2026.12.9.
+
 ## 2026.12.9
 
 - New and optional: `ntfy/` (ntfy 2.39.0), push messages to your phone. With `notify.sh` for scripts and `cron-alert.sh`

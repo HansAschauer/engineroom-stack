@@ -1,0 +1,10 @@
+{
+  "snapshots": "/var/cache/rsnapshot",
+  "intervals": ["daily", "weekly", "monthly"],
+  "log": "/var/log/rsnapshot.log",
+  "rsnapshot_config": "/etc/rsnapshot.conf",
+  "files": [
+    { "name": "Database dump", "path": "vps/var/backups/db/*.sql.gz" },
+    { "name": "Certificates", "path": "vps/path/to/stack/traefik/letsencrypt/acme.json" }
+  ]
+}

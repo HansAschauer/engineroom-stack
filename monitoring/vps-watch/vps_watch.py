@@ -5,6 +5,8 @@ Three jobs:
   1. Can our own ntfy be reached? If not, several times in a row: message through the public ntfy.sh.
   2. Once a day: are the certificates valid, and for how long? Message through our own ntfy.
   3. Once a week: a quiet sign of life on both channels. If it stops coming, this script is broken.
+At the end it calls the "heartbeat" address, if there is one (healthchecks.io, for example). It leaves that out if a message was
+due and could not be delivered, so that the silence raises the alarm.
 
 The public channel only ever carries fixed sentences without host names: anybody who knows the topic can read it.
 Python 3.10 or newer, standard library only. CONFIG is JSON, see config.json.example.
@@ -20,6 +22,7 @@ import smtplib
 import socket
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -195,6 +198,24 @@ def weekly_sign_of_life(own: Channel, public: Channel, state: dict, now: float) 
         state["sign_of_life_at"] = now - 6 * DAY  # try again tomorrow, not in five minutes
 
 
+def heartbeat(url: str) -> None:
+    """Tells an outside service that this script ran to its end. The address is a secret, so it is never logged."""
+    if not url:
+        return
+    for attempt in range(3):
+        if attempt:
+            time.sleep(5)
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "vps-watch"})
+            with urllib.request.urlopen(request, timeout=10) as response:
+                answer = response.read(200).decode(errors="replace").strip()
+        except (OSError, ValueError) as error:
+            log(f"heartbeat failed: {type(error).__name__} {getattr(error, 'code', '')}")
+            continue
+        log("heartbeat sent" if answer == "OK" else f"heartbeat: unexpected answer {answer!r}, is the address right?")
+        return
+
+
 def main() -> int:
     global language
     arguments = [a for a in sys.argv[1:] if a != "--dry-run"]
@@ -220,11 +241,16 @@ def main() -> int:
     if watch_reachability(own, public, state, now, config["reachability"]["failures_needed"]):
         daily_certificates(own, public, state, now, config["certificates"])
         weekly_sign_of_life(own, public, state, now)
+        delivered = now - state.get("certificates_at", 0) < DAY
+    else:
+        delivered = "alerted_at" in state  # until then somebody has to notice the silence
 
     if not dry_run:
         temporary = state_file.with_suffix(".new")
         temporary.write_text(json.dumps(state, indent=2, ensure_ascii=False))
         temporary.replace(state_file)
+        if delivered:
+            heartbeat(config.get("heartbeat", ""))
     return 0
 
 

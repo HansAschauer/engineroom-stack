@@ -1,7 +1,7 @@
 # What this release of the stack was tested with, and where to look for newer versions.
 # "line" is the release line we follow: updates within it are routine, leaving it is a planned step.
-release: "2026.12.9"
-tested: 2026-12-24
+release: "2026.12.10"
+tested: 2026-12-28
 
 images:
   traefik:
@@ -55,6 +55,10 @@ tools:
     runs-with: Python >= 3.10 (tested with 3.13), systemd, ntfy 2.39.0
   security-scanner:
     runs-with: Python >= 3.11 (tested with 3.13), systemd, ntfy 2.39.0
+  backup-watch:
+    runs-with: Python >= 3.10 (tested with 3.13), systemd, ntfy 2.39.0
+  backup-status:
+    runs-with: Python >= 3.8, rsnapshot 1.5.1 (optional)
 
 host:
   docker: 29.10.2

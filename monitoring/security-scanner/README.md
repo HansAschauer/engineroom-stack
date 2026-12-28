@@ -23,7 +23,7 @@ Sources: security advisories on GitHub, releases on GitHub and Codeberg, the
 
 ## Setup
 
-First see "What both need" in [../README.md](../README.md). The commands are for Debian and Ubuntu, as root.
+First see "What the watchers need" in [../README.md](../README.md). The commands are for Debian and Ubuntu, as root.
 
 **1. On the other machine:** user, files and an SSH key.
 
@@ -80,6 +80,7 @@ systemctl start security-scanner.service && journalctl -u security-scanner -n 50
 | `public` | Optional. Gets only "Please look at your own messages.", at most once a day |
 | `servers` | Name, SSH address and key. `exposure` overrides the exposure of single services on this server: `{"Forgejo": "internal"}` |
 | `services` | What to check, see below |
+| `heartbeat` | Optional. Address to call after each run, see [Heartbeat](../README.md#heartbeat-the-alarm-for-silence) |
 | `limits` | Time spans in days, and from how many waiting packages on to mention them |
 | `not_checked_on_purpose` | Regular expression for images that the weekly message should not list as unchecked |
 | `accepted` | Advisories that do not concern you: `{"id": "GHSA-...", "reason": "...", "until": "2027-06-30"}`. `until` is optional |

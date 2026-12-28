@@ -20,5 +20,6 @@
   "limits": {"urgent_reminder_days": 3, "silent_source_days": 1, "silent_source_reminder_days": 7, "sign_of_life_days": 7,
              "reboot_due_days": 2, "many_packages": 30, "end_of_life_days_ahead": 90},
   "not_checked_on_purpose": "whoami",
-  "accepted": []
+  "accepted": [],
+  "heartbeat": ""
 }

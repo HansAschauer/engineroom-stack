@@ -4,6 +4,7 @@ import pathlib
 import string
 import tempfile
 import unittest
+from unittest import mock
 
 import scanner
 import texts
@@ -187,6 +188,25 @@ class FakeChannel:
         if self.works:
             self.sent.append((title, message, priority))
         return self.works
+
+
+class Heartbeat(unittest.TestCase):
+    """main() without any service to check: only the messages are due."""
+    def run_main(self, fetch):
+        with tempfile.TemporaryDirectory() as directory:
+            config = json.loads((pathlib.Path(__file__).parent / "config.json.example").read_text())
+            config |= {"servers": [], "services": [], "heartbeat": "https://hc.example.com/secret"}
+            path = pathlib.Path(directory) / "config.json"
+            path.write_text(json.dumps(config))
+            with mock.patch.object(scanner, "heartbeat") as beat, mock.patch.object(scanner, "fetch", fetch), \
+                    mock.patch.object(scanner, "exploited_vulnerabilities", set), mock.patch.object(scanner, "log"), \
+                    mock.patch.object(scanner.sys, "argv", ["x", str(path), directory]):
+                scanner.main()
+            return beat.call_count
+
+    def test_only_if_the_messages_were_delivered(self):
+        self.assertEqual(self.run_main(lambda *a, **k: "{}"), 1)
+        self.assertEqual(self.run_main(mock.Mock(side_effect=OSError("refused"))), 0)
 
 
 class Reporting(unittest.TestCase):

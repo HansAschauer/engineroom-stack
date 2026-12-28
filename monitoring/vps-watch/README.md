@@ -12,7 +12,7 @@ Background: [An alarm that still works when the server does not](https://enginer
 
 ## Setup
 
-First see "What both need" in [../README.md](../README.md). Then, as root on the watching machine, in this directory:
+First see "What the watchers need" in [../README.md](../README.md). Then, as root on the watching machine, in this directory:
 
 ```sh
 install -d /usr/local/lib/vps-watch && install -m 644 vps_watch.py /usr/local/lib/vps-watch/
@@ -29,6 +29,7 @@ Edit `/etc/vps-watch/config.json`:
 | `failures_needed` | Failures in a row before the alarm. 3 means 10 to 15 minutes |
 | `targets` | `host:port` for TLS from the start (443, 465, 993), `smtp://host:port` for STARTTLS (25, 587) |
 | `warn_days` | Warn when a certificate is valid for fewer days than this |
+| `heartbeat` | Optional. Address to call after each run, see [Heartbeat](../README.md#heartbeat-the-alarm-for-silence) |
 
 Try it without sending anything, then switch it on:
 
