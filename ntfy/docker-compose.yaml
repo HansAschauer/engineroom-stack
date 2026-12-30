@@ -4,7 +4,7 @@
 # Users and tokens are created on the command line: see README.md.
 services:
   ntfy:
-    image: binwiederhier/ntfy:v2.39.0
+    image: binwiederhier/ntfy:v2.40.0
     container_name: ntfy
     command: serve
     # The health check starts a process every minute. Without init, ended ones could pile up.

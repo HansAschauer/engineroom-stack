@@ -10,6 +10,13 @@ To see exactly what changed for one service between two releases:
 git diff 2026.12..2027.01 -- authelia/
 ```
 
+## 2026.12.11
+
+- `ntfy/`: 2.39.0 -> 2.40.0, with [two security fixes](https://github.com/binwiederhier/ntfy/releases/tag/v2.40.0). The first start
+  changes the database with users and tokens. Stop ntfy and copy `data/` before you update, so that you can go back.
+- `monitoring/`: tested with ntfy 2.40.0, no changes.
+- Same versions of everything else as 2026.12.10.
+
 ## 2026.12.10
 
 - New and optional: `monitoring/backup-watch/`. Checks once a day, from another machine, whether the last backup is there, complete
